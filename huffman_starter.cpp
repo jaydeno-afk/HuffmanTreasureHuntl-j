@@ -55,7 +55,43 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
 string solveStep1()  { /* s1_text.txt            */ return ""; }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
+string solveStep2()  { 
+    
+   vector<string> parts = partsOf("s2_table.txt");
+
+    map<string, char> codes;
+
+    istringstream ss(parts[0]);
+
+    int ascii;
+    string code;
+
+    while (ss >> ascii >> code) {
+        codes[code] = char(ascii);
+    }
+
+    string bits = onlyBits(parts[1]);
+
+    string current = "";
+    string answer = "";
+
+    for (char bit : bits) {
+        current += bit;
+
+        if (codes.count(current)) {
+            answer += codes[current];
+            current = "";
+        }
+    }
+
+    return answer;
+} 
+    
+    
+    
+    
+    
+    /* s2_table.txt           */ return ""; }
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
