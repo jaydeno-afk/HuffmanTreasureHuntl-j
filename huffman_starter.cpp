@@ -54,31 +54,7 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
-//our functions
-bool cmp(pair<int, int> a, pair<int, int> b) {
-    if (a.second == b.second)
-        return a.first < b.first;
-    return a.second > b.second;
-}
-
-string solveStep1() {
-    string text = readFile("s1_text.txt");
-    unordered_map<char, int> freq;
-
-    for (char c : text) {
-        freq[c]++;
-    }
-    vector<pair<int, int>> v;
-    for (auto x : freq) {
-        v.push_back({int(x.first), x.second});
-    }
-    sort(v.begin(), v.end(), cmp);
-    string ans = "";
-    for (auto x : v) {
-        ans += char(x.first);
-    }
-    return ans;
-}
+string solveStep1()  { /* s1_text.txt            */ return ""; }
 string solveStep2()  { /* s2_table.txt           */ return ""; }
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
