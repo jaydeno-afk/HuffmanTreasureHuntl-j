@@ -80,9 +80,10 @@ string solveStep1() {
     }
     return ans;
 }
-string solveStep2()  { 
+
+string decode(string filename)  { 
     
-   vector<string> parts = partsOf("s2_table.txt");
+   vector<string> parts = partsOf(filename);
 
     map<string, char> codes;
 
@@ -111,14 +112,20 @@ string solveStep2()  {
 
     return answer;
 } 
-    
-    
-    
-    
-    
-    
 
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+string solveStep2(){
+    
+decode("s2_table.txt");
+    
+}
+    
+    
+string solveStep3()  {
+    decode("clue1_codebook.txt");
+
+    /* clue1_codebook.txt     */ return ""; 
+}
+
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
