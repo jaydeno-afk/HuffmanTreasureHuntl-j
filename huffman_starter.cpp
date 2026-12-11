@@ -123,10 +123,34 @@ return decode("s2_table.txt");
 string solveStep3()  {
     return decode("clue1_codebook.txt");
 
-    /* clue1_codebook.txt     */ return ""; 
+    
 }
 
-string solveStep4()  { /* s4_queue.txt           */ return ""; }
+string solveStep4() {
+    string text = readFile("s4_queue.txt");
+    istringstream ss(text);
+
+    string line;
+    getline(ss, line);
+
+    priority_queue<pair<int, char>,vector<pair<int, char>>,greater<pair<int, char>>> pq;
+
+    int num;
+    char letter;
+
+    while (ss >> num >> letter) {
+        pq.push({num, letter});
+    }
+
+    string answer = "";
+
+    while (!pq.empty()) {
+        answer += pq.top().second;
+        pq.pop();
+    }
+
+    return answer;
+}
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
