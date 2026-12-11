@@ -115,13 +115,13 @@ string decode(string filename)  {
 
 string solveStep2(){
     
-decode("s2_table.txt");
+return decode("s2_table.txt");
     
 }
     
     
 string solveStep3()  {
-    decode("clue1_codebook.txt");
+    return decode("clue1_codebook.txt");
 
     /* clue1_codebook.txt     */ return ""; 
 }
