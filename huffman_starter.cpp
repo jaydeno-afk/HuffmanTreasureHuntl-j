@@ -159,27 +159,14 @@ struct HuffNode {
     int right;
 };
 
-void generateCodes(int id, string code,
-                   vector<HuffNode>& nodes,
-                   map<int, string>& codes) {
 
-    if (nodes[id].left == -1 && nodes[id].right == -1) {
-        codes[nodes[id].ascii] = code;
-        return;
-    }
-
-    generateCodes(nodes[id].left, code + "0", nodes, codes);
-    generateCodes(nodes[id].right, code + "1", nodes, codes);
-}
-
-string solveStep5() {
-    string text = readFile("s5_freq.txt");
-    istringstream ss(text);
-
+map<int, int> readFrequencies(string text) {
     map<int, int> freq;
 
-    int ascii, frequency;
+    istringstream ss(text);
     string line;
+
+    int ascii, frequency;
 
     while (getline(ss, line)) {
         istringstream row(line);
@@ -189,7 +176,14 @@ string solveStep5() {
         }
     }
 
-    vector<HuffNode> nodes;
+    return freq;
+}
+
+
+int buildHuffmanTree(map<int, int>& freq,
+                     vector<HuffNode>& nodes) {
+
+    nodes.clear();
 
     priority_queue<pair<int, int>,
                    vector<pair<int, int>>,
@@ -217,10 +211,81 @@ string solveStep5() {
     }
 
     if (pq.empty()) {
-        return "";
+        return -1;
     }
 
-    int root = pq.top().second;
+    return pq.top().second;
+}
+
+
+void generateCodes(int id, string code,
+                   vector<HuffNode>& nodes,
+                   map<int, string>& codes) {
+
+    if (nodes[id].left == -1 &&
+        nodes[id].right == -1) {
+
+        codes[nodes[id].ascii] = code;
+        return;
+    }
+
+    generateCodes(nodes[id].left, code + "0", nodes, codes);
+    generateCodes(nodes[id].right, code + "1", nodes, codes);
+}
+
+
+string decodeTree(string bits, int root,
+                  vector<HuffNode>& nodes,
+                  int total) {
+
+    string answer = "";
+
+    if (root == -1 || total == 0) {
+        return answer;
+    }
+
+    if (nodes[root].left == -1 &&
+        nodes[root].right == -1) {
+
+        return string(total, char(nodes[root].ascii));
+    }
+
+    int current = root;
+
+    for (char bit : bits) {
+        if (bit == '0') {
+            current = nodes[current].left;
+        } else {
+            current = nodes[current].right;
+        }
+
+        if (nodes[current].left == -1 &&
+            nodes[current].right == -1) {
+
+            answer += char(nodes[current].ascii);
+            current = root;
+
+            if (answer.size() == total) {
+                break;
+            }
+        }
+    }
+
+    return answer;
+}
+
+
+string solveStep5() {
+    string text = readFile("s5_freq.txt");
+
+    map<int, int> freq = readFrequencies(text);
+
+    vector<HuffNode> nodes;
+    int root = buildHuffmanTree(freq, nodes);
+
+    if (root == -1) {
+        return "";
+    }
 
     map<int, string> codes;
 
@@ -243,7 +308,6 @@ string solveStep6() {
     map<int, int> freq = readFrequencies(parts[0]);
 
     vector<HuffNode> nodes;
-
     int root = buildHuffmanTree(freq, nodes);
 
     int total = 0;
@@ -256,7 +320,6 @@ string solveStep6() {
 
     return decodeTree(bits, root, nodes, total);
 }
-
 
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
