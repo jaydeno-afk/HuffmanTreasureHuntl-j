@@ -153,27 +153,133 @@ string solveStep4() {
 }
 
 
-string solveStep6() {
-    vector<string> parts =
-        partsOf("clue2_frequency_scroll.txt");
+struct Node {
+    int ascii;
+    int freq;
+    int id;
+    Node* left;
+    Node* right;
+};
 
-    map<int, int> freq = readFrequencies(parts[0]);
+struct Compare {
+    bool operator()(Node* a, Node* b) {
+        if (a->freq == b->freq)
+            return a->id > b->id;
 
-    vector<HuffNode> nodes;
+        return a->freq > b->freq;
+    }
+};
 
-    int root = buildHuffmanTree(freq, nodes);
+Node* buildTree(map<int, int>& freq) {
+    priority_queue<Node*, vector<Node*>, Compare> pq;
 
-    int total = 0;
+    int id = 0;
 
     for (auto x : freq) {
-        total += x.second;
+        Node* leaf = new Node{
+            x.first, x.second, id++, nullptr, nullptr
+        };
+
+        pq.push(leaf);
+    }
+
+    while (pq.size() > 1) {
+        Node* a = pq.top();
+        pq.pop();
+
+        Node* b = pq.top();
+        pq.pop();
+
+        Node* parent = new Node{
+            -1, a->freq + b->freq, id++, a, b
+        };
+
+        pq.push(parent);
+    }
+
+    return pq.top();
+}
+
+void generateCodes(Node* root, string code,
+                   map<int, string>& codes) {
+
+    if (root->left == nullptr && root->right == nullptr) {
+        codes[root->ascii] = code;
+        return;
+    }
+
+    generateCodes(root->left, code + "0", codes);
+    generateCodes(root->right, code + "1", codes);
+}
+
+string solveStep5() {
+    string text = readFile("s5_freq.txt");
+    istringstream ss(text);
+
+    string line;
+    getline(ss, line);
+
+    map<int, int> freq;
+
+    int ascii, frequency;
+
+    while (ss >> ascii >> frequency) {
+        freq[ascii] = frequency;
+    }
+
+    Node* root = buildTree(freq);
+
+    map<int, string> codes;
+
+    generateCodes(root, "", codes);
+
+    string answer = "";
+
+    for (auto x : codes) {
+        answer += x.second;
+    }
+
+    return answer;
+}
+string solveStep6() {
+    vector<string> parts = partsOf("clue2_frequency_scroll.txt");
+
+    map<int, int> freq;
+    istringstream ss(parts[0]);
+
+    int ascii, frequency;
+
+    while (ss >> ascii >> frequency) {
+        freq[ascii] = frequency;
+    }
+
+    Node* root = buildTree(freq);
+
+    map<int, string> codes;
+    generateCodes(root, "", codes);
+
+    map<string, char> reversed;
+
+    for (auto x : codes) {
+        reversed[x.second] = char(x.first);
     }
 
     string bits = onlyBits(parts[1]);
 
-    return decodeTree(bits, root, nodes, total);
-}
+    string current = "";
+    string answer = "";
 
+    for (char bit : bits) {
+        current += bit;
+
+        if (reversed.count(current)) {
+            answer += reversed[current];
+            current = "";
+        }
+    }
+
+    return answer;
+}
 
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
