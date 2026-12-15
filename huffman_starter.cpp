@@ -236,7 +236,28 @@ string solveStep5() {
 }
 
 
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+string solveStep6() {
+    vector<string> parts =
+        partsOf("clue2_frequency_scroll.txt");
+
+    map<int, int> freq = readFrequencies(parts[0]);
+
+    vector<HuffNode> nodes;
+
+    int root = buildHuffmanTree(freq, nodes);
+
+    int total = 0;
+
+    for (auto x : freq) {
+        total += x.second;
+    }
+
+    string bits = onlyBits(parts[1]);
+
+    return decodeTree(bits, root, nodes, total);
+}
+
+
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
