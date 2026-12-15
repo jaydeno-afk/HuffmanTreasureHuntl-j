@@ -151,7 +151,91 @@ string solveStep4() {
 
     return answer;
 }
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
+
+
+struct HuffNode {
+    int ascii;
+    int left;
+    int right;
+};
+
+void generateCodes(int id, string code,
+                   vector<HuffNode>& nodes,
+                   map<int, string>& codes) {
+
+    if (nodes[id].left == -1 && nodes[id].right == -1) {
+        codes[nodes[id].ascii] = code;
+        return;
+    }
+
+    generateCodes(nodes[id].left, code + "0", nodes, codes);
+    generateCodes(nodes[id].right, code + "1", nodes, codes);
+}
+
+string solveStep5() {
+    string text = readFile("s5_freq.txt");
+    istringstream ss(text);
+
+    map<int, int> freq;
+
+    int ascii, frequency;
+    string line;
+
+    while (getline(ss, line)) {
+        istringstream row(line);
+
+        if (row >> ascii >> frequency) {
+            freq[ascii] = frequency;
+        }
+    }
+
+    vector<HuffNode> nodes;
+
+    priority_queue<pair<int, int>,
+                   vector<pair<int, int>>,
+                   greater<pair<int, int>>> pq;
+
+    for (auto x : freq) {
+        int id = nodes.size();
+
+        nodes.push_back({x.first, -1, -1});
+        pq.push({x.second, id});
+    }
+
+    while (pq.size() > 1) {
+        auto a = pq.top();
+        pq.pop();
+
+        auto b = pq.top();
+        pq.pop();
+
+        int id = nodes.size();
+
+        nodes.push_back({-1, a.second, b.second});
+
+        pq.push({a.first + b.first, id});
+    }
+
+    if (pq.empty()) {
+        return "";
+    }
+
+    int root = pq.top().second;
+
+    map<int, string> codes;
+
+    generateCodes(root, "", nodes, codes);
+
+    string answer = "";
+
+    for (auto x : codes) {
+        answer += x.second;
+    }
+
+    return answer;
+}
+
+
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
