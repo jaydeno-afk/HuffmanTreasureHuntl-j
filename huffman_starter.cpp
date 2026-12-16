@@ -320,7 +320,90 @@ string solveStep7() {
     return serializeTree(root);
 }
 
-string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+Node* deserializeTree(const string& bits, int& pos) {
+    if (pos >= bits.size()) {
+        throw runtime_error("Incomplete tree");
+    }
+
+    char marker = bits[pos];
+    pos++;
+
+    if (marker == '1') {
+        if (pos + 8 > bits.size()) {
+            throw runtime_error("Incomplete leaf");
+        }
+
+        string binary = bits.substr(pos, 8);
+
+        int ascii = stoi(binary, nullptr, 2);
+
+        pos += 8;
+
+        return new Node{
+            ascii, 0, -1, nullptr, nullptr
+        };
+    }
+
+    Node* left = deserializeTree(bits, pos);
+    Node* right = deserializeTree(bits, pos);
+
+    return new Node{
+        -1, 0, -1, left, right
+    };
+}
+
+string decodeTree(Node* root, string bits, int total) {
+    string answer = "";
+
+    if (root == nullptr || total == 0) {
+        return answer;
+    }
+
+    if (root->left == nullptr && root->right == nullptr) {
+        return string(total, char(root->ascii));
+    }
+
+    Node* current = root;
+
+    for (char bit : bits) {
+        if (bit == '0') {
+            current = current->left;
+        } else {
+            current = current->right;
+        }
+
+        if (current->left == nullptr &&
+            current->right == nullptr) {
+
+            answer += char(current->ascii);
+            current = root;
+
+            if (answer.size() == total) {
+                break;
+            }
+        }
+    }
+
+    return answer;
+}
+
+string solveStep8() {
+    vector<string> parts = partsOf("clue3_tree_map.txt");
+
+    string treeBits = onlyBits(parts[0]);
+
+    int total = stoi(parts[1]);
+
+    string messageBits = onlyBits(parts[2]);
+
+    int pos = 0;
+
+    Node* root = deserializeTree(treeBits, pos);
+
+    return decodeTree(root, messageBits, total);
+}
+
+
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
