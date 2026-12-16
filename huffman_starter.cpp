@@ -281,7 +281,45 @@ string solveStep6() {
     return answer;
 }
 
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
+string serializeTree(Node* root) {
+    if (root == nullptr) {
+        return "";
+    }
+
+    if (root->left == nullptr && root->right == nullptr) {
+        return "1" + bitset<8>(root->ascii).to_string();
+    }
+
+    return "0"
+        + serializeTree(root->left)
+        + serializeTree(root->right);
+}
+
+string solveStep7() {
+    string text = readFile("s7_freq.txt");
+    istringstream ss(text);
+
+    map<int, int> freq;
+    string line;
+    int ascii, frequency;
+
+    while (getline(ss, line)) {
+        istringstream row(line);
+
+        if (row >> ascii >> frequency) {
+            freq[ascii] = frequency;
+        }
+    }
+
+    if (freq.empty()) {
+        return "";
+    }
+
+    Node* root = buildTree(freq);
+
+    return serializeTree(root);
+}
+
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
